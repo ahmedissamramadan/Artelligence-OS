@@ -67,10 +67,12 @@ export default function App() {
       .channel('mission-control')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'agent_activity_logs' }, (payload) => {
         if (payload.new && payload.new.id) setActivities((prev) => mergeRow(prev, payload.new))
+        if (payload.eventType === 'INSERT') setActivityCount((c) => (c == null ? c : c + 1))
         setLastEventAt(new Date().toISOString())
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'mohamed_venture_assets' }, (payload) => {
         if (payload.new && payload.new.id) setAssets((prev) => mergeRow(prev, payload.new))
+        if (payload.eventType === 'INSERT') setAssetCount((c) => (c == null ? c : c + 1))
         setLastEventAt(new Date().toISOString())
       })
       .subscribe((status) => setRealtime(status))
@@ -87,7 +89,6 @@ export default function App() {
     }
     setError('')
     setActivities((prev) => mergeRow(prev, data))
-    setActivityCount((c) => (c == null ? c : c + 1))
     setLastEventAt(new Date().toISOString())
     return data
   }
@@ -100,7 +101,6 @@ export default function App() {
     }
     setError('')
     setAssets((prev) => mergeRow(prev, data))
-    setAssetCount((c) => (c == null ? c : c + 1))
     setLastEventAt(new Date().toISOString())
     return data
   }
