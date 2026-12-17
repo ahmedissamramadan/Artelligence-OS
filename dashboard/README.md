@@ -30,4 +30,6 @@ npm run dev
 ## Deployment
 
 Pushing to `main` runs `.github/workflows/deploy-dashboard.yml`, which builds the app
-and publishes it to GitHub Pages.
+and publishes it to the `gh-pages` branch under `/dashboard`, so it is served at
+https://ahmedissamramadan.github.io/Artelligence-OS/dashboard/ next to the existing
+landing page.

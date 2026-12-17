@@ -1,5 +1,8 @@
 name: Deploy Mission Control dashboard
 
+# Builds dashboard/ and publishes it to the gh-pages branch under /dashboard,
+# next to the existing landing page that GitHub Pages already serves.
+
 on:
   push:
     branches: [main]
@@ -9,39 +12,44 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 
 concurrency:
-  group: pages
+  group: deploy-dashboard
   cancel-in-progress: true
 
 jobs:
-  build:
+  deploy:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: dashboard
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: 20
           cache: npm
           cache-dependency-path: dashboard/package-lock.json
-      - run: npm ci
-      - run: npm run build
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: dashboard/dist
 
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+      - name: Build dashboard
+        working-directory: dashboard
+        run: |
+          npm ci
+          npm run build
+
+      - name: Publish to gh-pages/dashboard
+        run: |
+          git config --global user.name "Artelligence Agent"
+          git config --global user.email "agent@artelligence.os"
+          git fetch origin gh-pages
+          git worktree add /tmp/ghp origin/gh-pages
+          rm -rf /tmp/ghp/dashboard
+          mkdir -p /tmp/ghp/dashboard
+          cp -r dashboard/dist/. /tmp/ghp/dashboard/
+          cd /tmp/ghp
+          git add -A dashboard
+          if git diff --cached --quiet; then
+            echo "No dashboard changes to publish"
+          else
+            git commit -m "chore(dashboard): deploy mission control build from ${GITHUB_SHA::7}"
+            git push origin HEAD:gh-pages
+          fi
