@@ -56,6 +56,8 @@ export default function App() {
     setAssets(b.data || [])
     setActivityCount(a.count)
     setAssetCount(b.count)
+    const newest = (a.data && a.data[0] && a.data[0].created_at) || null
+    if (newest) setLastEventAt((prev) => prev || newest)
   }, [])
 
   useEffect(() => {
@@ -195,6 +197,8 @@ export default function App() {
         <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
           <div className="xl:col-span-7">
             <Card
+              className="flex h-full flex-col"
+              bodyClass="flex flex-1 flex-col"
               title="Live agent feed"
               subtitle="public.agent_activity_logs · Realtime insert and update"
               right={<span className="font-mono text-[10.5px] text-white/35">{activities.length} shown</span>}

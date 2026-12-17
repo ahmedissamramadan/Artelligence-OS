@@ -14,7 +14,7 @@ export default function AgentFeed({ rows, onStatus, busyId }) {
   }
 
   return (
-    <ul className="max-h-[420px] overflow-y-auto scroll-thin">
+    <ul className="max-h-[420px] flex-1 overflow-y-auto scroll-thin">
       {rows.map((row) => {
         const note = detailNote(row.details)
         const busy = busyId === row.id
